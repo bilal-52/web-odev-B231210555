@@ -1,0 +1,79 @@
+@model ApplicationUser
+@{
+    ViewData["Title"] = "Hesabım";
+    var roles = ViewBag.Roles as IList<string> ?? new List<string>();
+    bool hasToken = ViewBag.HasToken is bool b && b;
+    var mcpUrl = $"{Context.Request.Scheme}://{Context.Request.Host}/mcp";
+}
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card p-4 h-100">
+            <h2 class="h5 fw-bold mb-3"><i class="bi bi-person-circle text-vet me-1"></i> Profil Bilgileri</h2>
+            <dl class="row mb-0">
+                <dt class="col-sm-4 text-muted">Ad Soyad</dt>
+                <dd class="col-sm-8 fw-semibold">@Model.FullName</dd>
+
+                <dt class="col-sm-4 text-muted">E-posta</dt>
+                <dd class="col-sm-8">@Model.Email</dd>
+
+                <dt class="col-sm-4 text-muted">Telefon</dt>
+                <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.PhoneNumber) ? "-" : Model.PhoneNumber)</dd>
+
+                <dt class="col-sm-4 text-muted">Roller</dt>
+                <dd class="col-sm-8">
+                    @foreach (var r in roles)
+                    {
+                        <span class="badge bg-vet me-1">@r</span>
+                    }
+                </dd>
+            </dl>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card p-4 h-100">
+            <h2 class="h5 fw-bold mb-2"><i class="bi bi-robot text-vet me-1"></i> MCP &amp; REST API Erişim Anahtarı</h2>
+            <p class="small text-muted">
+                MCP Inspector, Claude Desktop veya REST istemcilerinden hesabınız adına işlem yapmak için
+                kişisel Bearer erişim anahtarı üretebilirsiniz (alternatif olarak HTTP Basic auth da desteklenir).
+            </p>
+
+            @if (TempData["NewToken"] is string newToken)
+            {
+                <div class="alert alert-warning">
+                    <div class="fw-semibold mb-1"><i class="bi bi-key-fill me-1"></i> Yeni Erişim Anahtarınız (yalnızca şimdi gösterilir):</div>
+                    <div class="input-group input-group-sm">
+                        <input type="text" class="form-control font-monospace" id="apiTokenBox" value="@newToken" readonly />
+                        <button class="btn btn-outline-dark" type="button" onclick="navigator.clipboard.writeText(document.getElementById('apiTokenBox').value)">Kopyala</button>
+                    </div>
+                    <div class="small mt-2">Header: <code>Authorization: Bearer @newToken</code></div>
+                </div>
+            }
+
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <form asp-action="GenerateToken" method="post">
+                    <button type="submit" class="btn btn-vet btn-sm">
+                        <i class="bi bi-arrow-repeat"></i> @(hasToken ? "Anahtarı Yenile" : "Erişim Anahtarı Üret")
+                    </button>
+                </form>
+                @if (hasToken)
+                {
+                    <form asp-action="RevokeToken" method="post">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                            <i class="bi bi-x-circle"></i> Anahtarı İptal Et
+                        </button>
+                    </form>
+                }
+            </div>
+
+            <div class="bg-light rounded-3 p-3 small">
+                <div class="fw-semibold mb-1">MCP Inspector Bağlantı Bilgisi</div>
+                <div><strong>Transport:</strong> Streamable HTTP</div>
+                <div><strong>URL:</strong> <code>@mcpUrl</code></div>
+                <div><strong>Header (Bearer):</strong> <code>Authorization: Bearer &lt;anahtariniz&gt;</code></div>
+                <div><strong>Alternatif Header (Basic):</strong> <code>Authorization: Basic &lt;base64(eposta:sifre)&gt;</code></div>
+            </div>
+        </div>
+    </div>
+</div>

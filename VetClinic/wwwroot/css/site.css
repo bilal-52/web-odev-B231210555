@@ -1,0 +1,67 @@
+:root {
+    --vet-primary: #0f766e;
+    --vet-primary-dark: #115e59;
+    --vet-accent: #f59e0b;
+}
+
+html { font-size: 15px; }
+@media (min-width: 768px) { html { font-size: 16px; } }
+
+body { background-color: #f6f8f9; }
+
+.bg-vet { background: linear-gradient(90deg, var(--vet-primary-dark), var(--vet-primary)); }
+.text-vet { color: var(--vet-primary) !important; }
+
+.btn-vet { background-color: var(--vet-primary); border-color: var(--vet-primary); color: #fff; }
+.btn-vet:hover, .btn-vet:focus { background-color: var(--vet-primary-dark); border-color: var(--vet-primary-dark); color: #fff; }
+.btn-outline-vet { color: var(--vet-primary); border-color: var(--vet-primary); }
+.btn-outline-vet:hover { background-color: var(--vet-primary); color: #fff; }
+
+.hero {
+    background: linear-gradient(120deg, rgba(15, 118, 110, .95), rgba(17, 94, 89, .85)),
+                url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60"><circle cx="30" cy="30" r="3" fill="white" fill-opacity=".15"/></svg>');
+    color: #fff;
+    border-radius: 1rem;
+}
+
+.card { border: 0; border-radius: .9rem; box-shadow: 0 2px 10px rgba(0, 0, 0, .05); }
+.card-hover { transition: transform .15s ease, box-shadow .15s ease; }
+.card-hover:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0, 0, 0, .08); }
+
+.stat-card .icon {
+    width: 48px; height: 48px; border-radius: 12px;
+    display: inline-flex; align-items: center; justify-content: center; font-size: 1.4rem;
+}
+
+.avatar {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: #e6f4f1; color: var(--vet-primary);
+    display: inline-flex; align-items: center; justify-content: center; font-size: 1.8rem;
+}
+
+.pet-photo { width: 100%; height: 180px; object-fit: cover; border-top-left-radius: .9rem; border-top-right-radius: .9rem; }
+.pet-photo-placeholder {
+    height: 180px; display: flex; align-items: center; justify-content: center;
+    background: #e6f4f1; color: var(--vet-primary); font-size: 4rem;
+    border-top-left-radius: .9rem; border-top-right-radius: .9rem;
+}
+
+/* Aşı zaman çizelgesi */
+.timeline { position: relative; padding-left: 1.75rem; }
+.timeline::before { content: ""; position: absolute; left: .55rem; top: 0; bottom: 0; width: 2px; background: #d6e4e1; }
+.timeline-item { position: relative; margin-bottom: 1rem; }
+.timeline-item::before {
+    content: ""; position: absolute; left: -1.45rem; top: .35rem; width: 14px; height: 14px;
+    border-radius: 50%; background: var(--vet-primary); border: 3px solid #fff; box-shadow: 0 0 0 2px var(--vet-primary);
+}
+.timeline-item.upcoming::before { background: var(--vet-accent); box-shadow: 0 0 0 2px var(--vet-accent); }
+
+/* Randevu saat seçimi */
+.slot-btn { min-width: 72px; }
+.slot-btn.active { background-color: var(--vet-primary); color: #fff; border-color: var(--vet-primary); }
+
+.field-validation-error, .validation-summary-errors { color: #dc3545; font-size: .875rem; }
+.input-validation-error { border-color: #dc3545 !important; }
+.validation-summary-errors ul { margin-bottom: 0; padding-left: 1rem; }
+
+.table > :not(caption) > * > * { vertical-align: middle; }

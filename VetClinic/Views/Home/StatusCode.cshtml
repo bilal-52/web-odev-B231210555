@@ -1,0 +1,17 @@
+@{
+    int code = ViewBag.Code ?? 0;
+    var (title, message, icon) = code switch
+    {
+        404 => ("Sayfa Bulunamadı", "Aradığınız kayıt bulunamadı veya kaldırılmış olabilir.", "bi-search"),
+        403 => ("Erişim Engellendi", "Bu sayfayı görüntüleme yetkiniz bulunmuyor.", "bi-shield-lock"),
+        400 => ("Geçersiz İstek", "İstek işlenemedi. Lütfen bilgileri kontrol edin.", "bi-exclamation-octagon"),
+        _ => ("Bir Hata Oluştu", "Beklenmeyen bir durum oluştu.", "bi-bug")
+    };
+    ViewData["Title"] = title;
+}
+<div class="text-center py-5">
+    <i class="bi @icon display-1 text-vet"></i>
+    <h1 class="display-6 fw-bold mt-3">@code — @title</h1>
+    <p class="text-muted">@message</p>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-vet">Ana Sayfaya Dön</a>
+</div>

@@ -1,0 +1,59 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Giriş Yap";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card p-4">
+            <h2 class="h4 fw-bold mb-3 text-center"><i class="bi bi-box-arrow-in-right text-vet me-1"></i> Giriş Yap</h2>
+            <form asp-action="Login" method="post">
+                <input type="hidden" asp-for="ReturnUrl" />
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" autocomplete="username" placeholder="ornek@sakarya.edu.tr" />
+                    <span asp-validation-for="Email" class="field-validation-error"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Password" class="form-label"></label>
+                    <input asp-for="Password" class="form-control" autocomplete="current-password" />
+                    <span asp-validation-for="Password" class="field-validation-error"></span>
+                </div>
+
+                <div class="form-check mb-3">
+                    <input asp-for="RememberMe" class="form-check-input" />
+                    <label asp-for="RememberMe" class="form-check-label"></label>
+                </div>
+
+                <button type="submit" class="btn btn-vet w-100 mb-3">Giriş Yap</button>
+                <div class="text-center small">
+                    Hesabınız yok mu? <a asp-action="Register" class="text-vet fw-semibold">Üye Olun</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="card p-3 mt-3 bg-white border">
+            <div class="small fw-semibold text-muted mb-2"><i class="bi bi-info-circle text-vet me-1"></i> Hazır Test Hesapları (Şifre: <code>sau</code>)</div>
+            <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary demo-fill" data-email="b231210555@sakarya.edu.tr">Admin</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary demo-fill" data-email="vet1@sakarya.edu.tr">Veteriner (Dr. Ayşe)</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary demo-fill" data-email="uye1@sakarya.edu.tr">Üye (Ahmet)</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.querySelectorAll('.demo-fill').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.getElementById('Email').value = btn.dataset.email;
+                document.getElementById('Password').value = 'sau';
+            });
+        });
+    </script>
+}

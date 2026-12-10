@@ -1,0 +1,91 @@
+﻿@model HomeViewModel
+@{
+    ViewData["Title"] = "Ana Sayfa";
+}
+
+<section class="hero p-4 p-md-5 mb-5 shadow">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+            <h1 class="display-6 fw-bold">@(Model.Clinic?.Name ?? "Pati Veteriner Kliniği")</h1>
+            <p class="lead mb-4">Dostlarınızın sağlığı için uzman hekimler, şeffaf fiyatlar ve kolay online randevu.
+                Aşı takvimini takip edin, randevunuzu saniyeler içinde oluşturun.</p>
+            @if (User.IsInRole(Roles.Uye))
+            {
+                <a asp-controller="Appointments" asp-action="Create" class="btn btn-warning btn-lg me-2"><i class="bi bi-calendar-plus"></i> Randevu Al</a>
+                <a asp-controller="Pets" asp-action="Index" class="btn btn-outline-light btn-lg">Hayvanlarım</a>
+            }
+            else if (User.Identity?.IsAuthenticated != true)
+            {
+                <a asp-controller="Account" asp-action="Register" class="btn btn-warning btn-lg me-2">Hemen Üye Ol</a>
+                <a asp-controller="Account" asp-action="Login" class="btn btn-outline-light btn-lg">Giriş Yap</a>
+            }
+        </div>
+        @if (Model.Clinic is not null)
+        {
+            <div class="col-lg-5">
+                <div class="bg-white text-dark rounded-4 p-4 shadow-sm">
+                    <h5 class="fw-semibold mb-3"><i class="bi bi-info-circle text-vet"></i> Klinik Bilgileri</h5>
+                    <p class="mb-2"><i class="bi bi-clock text-vet me-2"></i>Her gün @Model.Clinic.OpeningTime.ToHm() - @Model.Clinic.ClosingTime.ToHm()</p>
+                    <p class="mb-2"><i class="bi bi-geo-alt text-vet me-2"></i>@Model.Clinic.Address</p>
+                    <p class="mb-2"><i class="bi bi-telephone text-vet me-2"></i>@Model.Clinic.Phone</p>
+                    <p class="mb-0"><i class="bi bi-envelope text-vet me-2"></i>@Model.Clinic.Email</p>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+<section class="mb-5">
+    <div class="d-flex justify-content-between align-items-end mb-3">
+        <h2 class="h3 fw-bold mb-0">Hizmetlerimiz</h2>
+        <span class="text-muted small">Süre ve ücretler randevu sırasında otomatik hesaplanır</span>
+    </div>
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        @foreach (var s in Model.Services)
+        {
+            <div class="col">
+                <div class="card card-hover h-100">
+                    <div class="card-body">
+                        <h5 class="card-title fw-semibold"><i class="bi bi-bandaid text-vet me-1"></i> @s.Name</h5>
+                        <p class="card-text text-muted small">@s.Description</p>
+                    </div>
+                    <div class="card-footer bg-transparent border-0 d-flex justify-content-between align-items-center">
+                        <span class="badge text-bg-light"><i class="bi bi-stopwatch"></i> @s.DurationMinutes dk</span>
+                        <span class="fw-bold text-vet">@s.Price.ToTl()</span>
+                        @if (User.IsInRole(Roles.Uye))
+                        {
+                            <a asp-controller="Appointments" asp-action="Create" asp-route-serviceId="@s.Id" class="btn btn-sm btn-outline-vet">Randevu</a>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+<section class="mb-4">
+    <h2 class="h3 fw-bold mb-3">Hekimlerimiz</h2>
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        @foreach (var v in Model.Veterinarians)
+        {
+            <div class="col">
+                <div class="card card-hover h-100 text-center p-3">
+                    <div class="mx-auto avatar mb-2"><i class="bi bi-person-badge"></i></div>
+                    <h5 class="fw-semibold mb-0">@v.FullName</h5>
+                    <span class="badge bg-vet mx-auto my-2">@v.Specialty</span>
+                    <p class="small text-muted">@v.Bio</p>
+                    <div class="small mb-2">
+                        @foreach (var s in v.Services.OrderBy(x => x.Name))
+                        {
+                            <span class="badge rounded-pill text-bg-light border me-1">@s.Name</span>
+                        }
+                    </div>
+                    <div class="small text-muted">
+                        <i class="bi bi-calendar-week"></i>
+                        @string.Join(", ", v.Availabilities.OrderBy(a => ((int)a.DayOfWeek + 6) % 7).Select(a => $"{a.DayOfWeek.ToTr()} {a.StartTime.ToHm()}-{a.EndTime.ToHm()}"))
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>
