@@ -1,0 +1,96 @@
+@model Appointment
+@{
+    ViewData["Title"] = $"Randevu #{Model.Id}";
+    bool isStaff = User.IsInRole(Roles.Admin) || User.IsInRole(Roles.Veteriner);
+    bool isOwner = User.IsInRole(Roles.Uye);
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h1 class="h3 fw-bold mb-0">Randevu #@Model.Id <span class="badge @Model.Status.BadgeClass() fs-6 align-middle">@Model.Status.ToTr()</span></h1>
+        <span class="small text-muted">Oluşturulma: @Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")</span>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Listeye Dön</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card p-4">
+            <h2 class="h5 fw-bold mb-3">Randevu Bilgileri</h2>
+            <dl class="row mb-0">
+                <dt class="col-sm-4 text-muted">Evcil Hayvan</dt>
+                <dd class="col-sm-8">
+                    <a asp-controller="Pets" asp-action="Details" asp-route-id="@Model.PetId" class="fw-semibold text-vet text-decoration-none">@Model.Pet?.Name</a>
+                    (@Model.Pet?.Species)
+                </dd>
+
+                <dt class="col-sm-4 text-muted">Hayvan Sahibi</dt>
+                <dd class="col-sm-8">@Model.Pet?.Owner?.FullName (@Model.Pet?.Owner?.PhoneNumber)</dd>
+
+                <dt class="col-sm-4 text-muted">Veteriner Hekim</dt>
+                <dd class="col-sm-8">@Model.Veterinarian?.FullName <span class="badge text-bg-light border">@Model.Veterinarian?.Specialty</span></dd>
+
+                <dt class="col-sm-4 text-muted">Hizmet</dt>
+                <dd class="col-sm-8">@Model.ServiceItem?.Name (@Model.ServiceItem?.DurationMinutes dk)</dd>
+
+                <dt class="col-sm-4 text-muted">Tarih ve Saat</dt>
+                <dd class="col-sm-8 fw-semibold">@Model.AppointmentDate.ToTrLong() · @Model.StartTime.ToHm() - @Model.EndTime.ToHm()</dd>
+
+                <dt class="col-sm-4 text-muted">Ücret</dt>
+                <dd class="col-sm-8 fw-bold text-vet">@Model.TotalPrice.ToTl()</dd>
+            </dl>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card p-4 mb-3">
+            <h2 class="h5 fw-bold mb-3">Muayene Notu</h2>
+            @if (string.IsNullOrWhiteSpace(Model.ExaminationNote))
+            {
+                <p class="small text-muted mb-0">Henüz muayene notu girilmemiş.</p>
+            }
+            else
+            {
+                <p class="mb-0">@Model.ExaminationNote</p>
+            }
+        </div>
+
+        <div class="card p-4">
+            <h2 class="h6 fw-bold text-muted mb-3">İşlemler</h2>
+            <div class="d-flex flex-wrap gap-2">
+                @if (isStaff && Model.Status == AppointmentStatus.Bekliyor)
+                {
+                    <form asp-action="Approve" asp-route-id="@Model.Id" method="post">
+                        <button type="submit" class="btn btn-success"><i class="bi bi-check-lg"></i> Onayla</button>
+                    </form>
+                    <form asp-action="Reject" asp-route-id="@Model.Id" method="post">
+                        <button type="submit" class="btn btn-danger"><i class="bi bi-x-lg"></i> Reddet</button>
+                    </form>
+                }
+                @if (isStaff && Model.Status == AppointmentStatus.Onaylandi)
+                {
+                    <a asp-action="Complete" asp-route-id="@Model.Id" class="btn btn-primary"><i class="bi bi-clipboard2-check"></i> Tamamla ve Not Gir</a>
+                    <form asp-action="Reject" asp-route-id="@Model.Id" method="post">
+                        <button type="submit" class="btn btn-outline-danger"><i class="bi bi-x-lg"></i> Reddet</button>
+                    </form>
+                }
+                @if (isStaff && Model.Status == AppointmentStatus.Tamamlandi)
+                {
+                    <a asp-action="Complete" asp-route-id="@Model.Id" class="btn btn-outline-primary"><i class="bi bi-pencil"></i> Muayene Notunu Düzenle</a>
+                }
+                @if (isStaff)
+                {
+                    <a asp-controller="Vaccinations" asp-action="Create" asp-route-petId="@Model.PetId" class="btn btn-outline-vet"><i class="bi bi-shield-plus"></i> Aşı Kaydı Ekle</a>
+                }
+                @if (isOwner && Model.Status == AppointmentStatus.Bekliyor)
+                {
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary"><i class="bi bi-pencil"></i> Tarih/Saat Değiştir</a>
+                }
+                @if ((isOwner && Model.Status is AppointmentStatus.Bekliyor or AppointmentStatus.Onaylandi) || User.IsInRole(Roles.Admin))
+                {
+                    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger"><i class="bi bi-trash"></i> İptal Et / Sil</a>
+                }
+            </div>
+        </div>
+    </div>
+</div>

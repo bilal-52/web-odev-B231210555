@@ -1,0 +1,33 @@
+@model ServiceItem
+@{
+    ViewData["Title"] = "Hizmet Detayı";
+}
+
+<div class="card p-4" style="max-width: 720px;">
+    <h2 class="h4 fw-bold mb-3">@Model.Name</h2>
+    <dl class="row">
+        <dt class="col-sm-3 text-muted">Klinik</dt>
+        <dd class="col-sm-9">@Model.Clinic?.Name</dd>
+        <dt class="col-sm-3 text-muted">Açıklama</dt>
+        <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(Model.Description) ? "-" : Model.Description)</dd>
+        <dt class="col-sm-3 text-muted">Süre</dt>
+        <dd class="col-sm-9">@Model.DurationMinutes dakika</dd>
+        <dt class="col-sm-3 text-muted">Ücret</dt>
+        <dd class="col-sm-9 fw-bold text-vet">@Model.Price.ToTl()</dd>
+        <dt class="col-sm-3 text-muted">Hekimler</dt>
+        <dd class="col-sm-9">
+            @if (Model.Veterinarians.Count == 0)
+            {
+                <span class="text-muted">Atanmış hekim yok.</span>
+            }
+            else
+            {
+                @string.Join(", ", Model.Veterinarians.Select(v => v.FullName))
+            }
+        </dd>
+    </dl>
+    <div class="d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-vet">Düzenle</a>
+        <a asp-action="Index" class="btn btn-outline-secondary">Listeye Dön</a>
+    </div>
+</div>

@@ -1,0 +1,43 @@
+@model List<Clinic>
+@{
+    ViewData["Title"] = "Klinikler";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 fw-bold mb-0"><i class="bi bi-building text-vet me-2"></i>Klinikler</h1>
+    <a asp-action="Create" class="btn btn-vet"><i class="bi bi-plus-lg"></i> Yeni Klinik</a>
+</div>
+
+<div class="card p-3">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Klinik Adı</th>
+                    <th>Çalışma Saatleri</th>
+                    <th>Telefon</th>
+                    <th>E-posta</th>
+                    <th>Hizmet / Hekim</th>
+                    <th class="text-end">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var c in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@c.Name</td>
+                        <td>@c.OpeningTime.ToHm() - @c.ClosingTime.ToHm()</td>
+                        <td>@c.Phone</td>
+                        <td>@c.Email</td>
+                        <td><span class="badge text-bg-light">@c.Services.Count hizmet / @c.Veterinarians.Count hekim</span></td>
+                        <td class="text-end">
+                            <a asp-action="Details" asp-route-id="@c.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
+                            <a asp-action="Edit" asp-route-id="@c.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                            <a asp-action="Delete" asp-route-id="@c.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

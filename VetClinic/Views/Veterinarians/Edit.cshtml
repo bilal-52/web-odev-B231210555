@@ -1,0 +1,78 @@
+@model VetFormViewModel
+@{
+    ViewData["Title"] = "Hekim Düzenle";
+}
+
+<div class="card p-4" style="max-width: 720px;">
+    <h2 class="h4 fw-bold mb-3">Veteriner Hekim Düzenle</h2>
+    <form asp-action="Edit" method="post">
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label asp-for="FullName" class="form-label"></label>
+                <input asp-for="FullName" class="form-control" />
+                <span asp-validation-for="FullName" class="field-validation-error"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Specialty" class="form-label"></label>
+                <input asp-for="Specialty" class="form-control" />
+                <span asp-validation-for="Specialty" class="field-validation-error"></span>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="ClinicId" class="form-label"></label>
+            <select asp-for="ClinicId" class="form-select">
+                @foreach (var c in Model.AllClinics)
+                {
+                    <option value="@c.Id">@c.Name</option>
+                }
+            </select>
+            <span asp-validation-for="ClinicId" class="field-validation-error"></span>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control bg-light" readonly />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Password" class="form-label">Yeni Şifre (isteğe bağlı)</label>
+                <input asp-for="Password" class="form-control" placeholder="Değiştirmek istemiyorsanız boş bırakın" />
+                <span asp-validation-for="Password" class="field-validation-error"></span>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Bio" class="form-label"></label>
+            <textarea asp-for="Bio" class="form-control" rows="2"></textarea>
+            <span asp-validation-for="Bio" class="field-validation-error"></span>
+        </div>
+
+        <div class="mb-4">
+            <label asp-for="SelectedServiceIds" class="form-label d-block"></label>
+            <div class="row row-cols-1 row-cols-sm-2 g-2">
+                @foreach (var s in Model.AllServices)
+                {
+                    var isChecked = Model.SelectedServiceIds.Contains(s.Id);
+                    <div class="col">
+                        <div class="form-check border rounded p-2 ps-4">
+                            <input class="form-check-input" type="checkbox" name="SelectedServiceIds" value="@s.Id" id="svc_@s.Id" checked="@isChecked" />
+                            <label class="form-check-label" for="svc_@s.Id">@s.Name <span class="text-muted small">(@s.DurationMinutes dk)</span></label>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-vet">Güncelle</button>
+            <a asp-action="Availability" asp-route-id="@Model.Id" class="btn btn-outline-success">Müsaitlik Saatleri</a>
+            <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

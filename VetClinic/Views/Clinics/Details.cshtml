@@ -1,0 +1,22 @@
+@model Clinic
+@{
+    ViewData["Title"] = "Klinik Detayı";
+}
+
+<div class="card p-4" style="max-width: 720px;">
+    <h2 class="h4 fw-bold mb-3"><i class="bi bi-building text-vet me-2"></i>@Model.Name</h2>
+    <dl class="row">
+        <dt class="col-sm-3 text-muted">Adres</dt>
+        <dd class="col-sm-9">@Model.Address</dd>
+        <dt class="col-sm-3 text-muted">Telefon</dt>
+        <dd class="col-sm-9">@Model.Phone</dd>
+        <dt class="col-sm-3 text-muted">E-posta</dt>
+        <dd class="col-sm-9">@Model.Email</dd>
+        <dt class="col-sm-3 text-muted">Çalışma Saatleri</dt>
+        <dd class="col-sm-9">@Model.OpeningTime.ToHm() - @Model.ClosingTime.ToHm()</dd>
+    </dl>
+    <div class="d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-vet">Düzenle</a>
+        <a asp-action="Index" class="btn btn-outline-secondary">Listeye Dön</a>
+    </div>
+</div>

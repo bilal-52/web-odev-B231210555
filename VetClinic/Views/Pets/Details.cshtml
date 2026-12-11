@@ -1,0 +1,165 @@
+@model PetDetailsViewModel
+@{
+    ViewData["Title"] = Model.Pet.Name;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h1 class="h3 fw-bold mb-0">@Model.Pet.Name <span class="badge bg-vet fs-6 align-middle">@Model.Pet.Species</span></h1>
+        @if (!User.IsInRole(Roles.Uye) && Model.Pet.Owner is not null)
+        {
+            <span class="small text-muted">Sahibi: @Model.Pet.Owner.FullName (@Model.Pet.Owner.PhoneNumber)</span>
+        }
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        @if (Model.CanEditPet)
+        {
+            <a asp-controller="Appointments" asp-action="Create" asp-route-petId="@Model.Pet.Id" class="btn btn-vet btn-sm"><i class="bi bi-calendar-plus"></i> Randevu Al</a>
+            <a asp-action="Edit" asp-route-id="@Model.Pet.Id" class="btn btn-outline-primary btn-sm"><i class="bi bi-pencil"></i> Düzenle</a>
+        }
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Geri Dön</a>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-4">
+        <div class="card overflow-hidden">
+            @if (!string.IsNullOrEmpty(Model.Pet.PhotoUrl))
+            {
+                <img src="@Model.Pet.PhotoUrl" alt="@Model.Pet.Name" class="pet-photo" style="height:240px;" />
+            }
+            else
+            {
+                <div class="pet-photo-placeholder" style="height:240px;"><i class="bi bi-heart-pulse"></i></div>
+            }
+            <div class="card-body">
+                <dl class="row mb-0 small">
+                    <dt class="col-5 text-muted">Tür</dt>
+                    <dd class="col-7">@Model.Pet.Species</dd>
+                    <dt class="col-5 text-muted">Irk</dt>
+                    <dd class="col-7">@(string.IsNullOrWhiteSpace(Model.Pet.Breed) ? "-" : Model.Pet.Breed)</dd>
+                    <dt class="col-5 text-muted">Doğum Tarihi</dt>
+                    <dd class="col-7">@Model.Pet.BirthDate.ToTr() (@Model.Pet.BirthDate.AgeText())</dd>
+                    <dt class="col-5 text-muted">Kilo</dt>
+                    <dd class="col-7">@Model.Pet.WeightKg.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) kg</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card p-4 h-100">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                <h2 class="h5 fw-bold mb-0"><i class="bi bi-shield-plus text-vet me-1"></i> Aşı Takvimi</h2>
+                <div class="d-flex gap-2">
+                    <a href="/api/pets/@Model.Pet.Id/vaccinations" target="_blank" class="btn btn-sm btn-outline-secondary">JSON API</a>
+                    <a asp-controller="Vaccinations" asp-action="Create" asp-route-petId="@Model.Pet.Id" class="btn btn-sm btn-vet"><i class="bi bi-plus-lg"></i> Aşı Kaydı Ekle</a>
+                </div>
+            </div>
+
+            <h3 class="h6 fw-semibold text-warning-emphasis mb-2">Yaklaşan Aşılar</h3>
+            @if (Model.Schedule.Upcoming.Count == 0)
+            {
+                <p class="small text-muted mb-3">Yaklaşan planlı aşı bulunmuyor.</p>
+            }
+            else
+            {
+                <div class="timeline mb-4">
+                    @foreach (var v in Model.Schedule.Upcoming)
+                    {
+                        var dueDate = DateOnly.ParseExact(v.NextDueDate, "yyyy-MM-dd");
+                        <div class="timeline-item upcoming">
+                            <div class="d-flex justify-content-between align-items-start flex-wrap gap-1">
+                                <div>
+                                    <strong>@v.VaccineName</strong>
+                                    <span class="badge bg-warning text-dark ms-1">
+                                        @(v.DaysUntilNextDose == 0 ? "Bugün!" : $"{v.DaysUntilNextDose} gün sonra")
+                                    </span>
+                                    <div class="small text-muted">Sonraki Doz: @dueDate.ToTr()</div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+
+            <h3 class="h6 fw-semibold text-vet mb-2">Geçmiş Aşı Kayıtları</h3>
+            @if (Model.Schedule.Past.Count == 0)
+            {
+                <p class="small text-muted mb-0">Henüz kayıtlı aşı bulunmuyor.</p>
+            }
+            else
+            {
+                <div class="timeline mb-0">
+                    @foreach (var v in Model.Schedule.Past)
+                    {
+                        var admDate = DateOnly.ParseExact(v.AdministeredDate, "yyyy-MM-dd");
+                        var nextDate = DateOnly.ParseExact(v.NextDueDate, "yyyy-MM-dd");
+                        <div class="timeline-item">
+                            <div class="d-flex justify-content-between align-items-start gap-2">
+                                <div>
+                                    <strong>@v.VaccineName</strong>
+                                    <div class="small text-muted">
+                                        Yapıldığı Tarih: @admDate.ToTr() · Sonraki Doz: @nextDate.ToTr()
+                                        @if (v.DaysUntilNextDose < 0)
+                                        {
+                                            <span class="badge bg-danger ms-1">Süresi geçti</span>
+                                        }
+                                    </div>
+                                    @if (!string.IsNullOrWhiteSpace(v.Notes))
+                                    {
+                                        <div class="small text-secondary fst-italic">@v.Notes</div>
+                                    }
+                                </div>
+                                <div class="text-nowrap">
+                                    <a asp-controller="Vaccinations" asp-action="Edit" asp-route-id="@v.Id" class="btn btn-sm btn-outline-primary py-0 px-2"><i class="bi bi-pencil"></i></a>
+                                    <a asp-controller="Vaccinations" asp-action="Delete" asp-route-id="@v.Id" class="btn btn-sm btn-outline-danger py-0 px-2"><i class="bi bi-trash"></i></a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="card p-4">
+    <h2 class="h5 fw-bold mb-3"><i class="bi bi-clipboard2-pulse text-vet me-1"></i> Muayene ve Randevu Geçmişi</h2>
+    @if (Model.Appointments.Count == 0)
+    {
+        <p class="text-muted small mb-0">Bu hayvana ait randevu kaydı yok.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Tarih / Saat</th>
+                        <th>Hizmet</th>
+                        <th>Veteriner</th>
+                        <th>Durum</th>
+                        <th>Muayene Notu</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var a in Model.Appointments)
+                    {
+                        <tr>
+                            <td>@a.AppointmentDate.ToTr() <span class="text-muted small">@a.StartTime.ToHm()-@a.EndTime.ToHm()</span></td>
+                            <td class="fw-semibold">@a.ServiceItem?.Name</td>
+                            <td>@a.Veterinarian?.FullName</td>
+                            <td><span class="badge @a.Status.BadgeClass()">@a.Status.ToTr()</span></td>
+                            <td class="small">@(string.IsNullOrWhiteSpace(a.ExaminationNote) ? "-" : a.ExaminationNote)</td>
+                            <td class="text-end">
+                                <a asp-controller="Appointments" asp-action="Details" asp-route-id="@a.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

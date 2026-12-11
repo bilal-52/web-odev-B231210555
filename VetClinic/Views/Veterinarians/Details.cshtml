@@ -1,0 +1,55 @@
+@model Veterinarian
+@{
+    ViewData["Title"] = Model.FullName;
+}
+
+<div class="card p-4" style="max-width: 780px;">
+    <div class="d-flex justify-content-between align-items-start mb-3">
+        <div>
+            <h2 class="h4 fw-bold mb-1">@Model.FullName</h2>
+            <span class="badge bg-vet">@Model.Specialty</span>
+        </div>
+        <a asp-action="Availability" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-success"><i class="bi bi-clock"></i> Müsaitlik Saatleri</a>
+    </div>
+
+    <dl class="row">
+        <dt class="col-sm-3 text-muted">Klinik</dt>
+        <dd class="col-sm-9">@Model.Clinic?.Name</dd>
+
+        <dt class="col-sm-3 text-muted">Giriş E-postası</dt>
+        <dd class="col-sm-9">@Model.User?.Email</dd>
+
+        <dt class="col-sm-3 text-muted">Biyografi</dt>
+        <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(Model.Bio) ? "-" : Model.Bio)</dd>
+
+        <dt class="col-sm-3 text-muted">Verdiği Hizmetler</dt>
+        <dd class="col-sm-9">
+            @foreach (var s in Model.Services.OrderBy(x => x.Name))
+            {
+                <span class="badge text-bg-light border me-1">@s.Name (@s.DurationMinutes dk - @s.Price.ToTl())</span>
+            }
+        </dd>
+
+        <dt class="col-sm-3 text-muted">Müsaitlik</dt>
+        <dd class="col-sm-9">
+            @if (Model.Availabilities.Count == 0)
+            {
+                <span class="text-muted">Müsaitlik saatleri henüz tanımlanmamış.</span>
+            }
+            else
+            {
+                <ul class="list-unstyled mb-0">
+                    @foreach (var a in Model.Availabilities.OrderBy(x => ((int)x.DayOfWeek + 6) % 7).ThenBy(x => x.StartTime))
+                    {
+                        <li><strong>@a.DayOfWeek.ToTr():</strong> @a.StartTime.ToHm() - @a.EndTime.ToHm()</li>
+                    }
+                </ul>
+            }
+        </dd>
+    </dl>
+
+    <div class="d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-vet">Düzenle</a>
+        <a asp-action="Index" class="btn btn-outline-secondary">Listeye Dön</a>
+    </div>
+</div>

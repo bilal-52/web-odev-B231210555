@@ -1,0 +1,69 @@
+@model List<Pet>
+@{
+    ViewData["Title"] = User.IsInRole(Roles.Uye) ? "Evcil Hayvanlarım" : (User.IsInRole(Roles.Admin) ? "Tüm Evcil Hayvanlar" : "Hastalarım");
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 fw-bold mb-0"><i class="bi bi-heart-fill text-vet me-2"></i>@ViewData["Title"]</h1>
+    @if (User.IsInRole(Roles.Uye))
+    {
+        <a asp-action="Create" class="btn btn-vet"><i class="bi bi-plus-lg"></i> Yeni Hayvan Ekle</a>
+    }
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="card p-5 text-center">
+        <i class="bi bi-emoji-smile display-3 text-vet mb-2"></i>
+        <h2 class="h5 fw-semibold">Henüz kayıtlı evcil hayvan yok</h2>
+        @if (User.IsInRole(Roles.Uye))
+        {
+            <p class="text-muted small">Randevu alabilmek ve aşı takibini başlatmak için ilk evcil hayvanınızı ekleyin.</p>
+            <div><a asp-action="Create" class="btn btn-vet">İlk Hayvanımı Ekle</a></div>
+        }
+    </div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        @foreach (var p in Model)
+        {
+            <div class="col">
+                <div class="card card-hover h-100">
+                    @if (!string.IsNullOrEmpty(p.PhotoUrl))
+                    {
+                        <img src="@p.PhotoUrl" alt="@p.Name" class="pet-photo" />
+                    }
+                    else
+                    {
+                        <div class="pet-photo-placeholder"><i class="bi bi-heart-pulse"></i></div>
+                    }
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-1">
+                            <h5 class="card-title fw-bold mb-0">@p.Name</h5>
+                            <span class="badge bg-vet">@p.Species</span>
+                        </div>
+                        <p class="small text-muted mb-2">@(string.IsNullOrWhiteSpace(p.Breed) ? "Irk belirtilmemiş" : p.Breed)</p>
+                        <div class="small text-muted">
+                            <div><i class="bi bi-cake2 me-1"></i> @p.BirthDate.AgeText() (@p.BirthDate.ToTr())</div>
+                            <div><i class="bi bi-speedometer me-1"></i> @p.WeightKg.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) kg</div>
+                            @if (!User.IsInRole(Roles.Uye) && p.Owner is not null)
+                            {
+                                <div><i class="bi bi-person me-1"></i> Sahip: @p.Owner.FullName</div>
+                            }
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent border-0 d-flex flex-wrap gap-2 pb-3">
+                        <a asp-action="Details" asp-route-id="@p.Id" class="btn btn-sm btn-vet flex-grow-1">Detay &amp; Aşılar</a>
+                        @if (User.IsInRole(Roles.Uye))
+                        {
+                            <a asp-controller="Appointments" asp-action="Create" asp-route-petId="@p.Id" class="btn btn-sm btn-outline-vet" title="Randevu Al"><i class="bi bi-calendar-plus"></i></a>
+                            <a asp-action="Edit" asp-route-id="@p.Id" class="btn btn-sm btn-outline-primary" title="Düzenle"><i class="bi bi-pencil"></i></a>
+                            <a asp-action="Delete" asp-route-id="@p.Id" class="btn btn-sm btn-outline-danger" title="Sil"><i class="bi bi-trash"></i></a>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

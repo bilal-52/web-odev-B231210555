@@ -1,0 +1,81 @@
+@model AppointmentFormViewModel
+@{
+    ViewData["Title"] = $"Randevu #{Model.Id} Güncelle";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 fw-bold mb-0"><i class="bi bi-pencil-square text-vet me-2"></i>Randevu #@Model.Id Güncelle</h1>
+    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary btn-sm">Detaya Dön</a>
+</div>
+
+<form asp-action="Edit" method="post" id="appointmentForm">
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="VeterinarianId" />
+    <input type="hidden" asp-for="StartTime" value="@(Model.StartTime?.ToHm())" />
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="card p-4">
+                <h2 class="h5 fw-bold mb-3">1. Randevu Bilgileri</h2>
+
+                <div class="mb-3">
+                    <label asp-for="PetId" class="form-label"></label>
+                    <select asp-for="PetId" class="form-select">
+                        @foreach (var p in Model.MyPets)
+                        {
+                            <option value="@p.Id">@p.Name (@p.Species)</option>
+                        }
+                    </select>
+                    <span asp-validation-for="PetId" class="field-validation-error"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="ServiceItemId" class="form-label"></label>
+                    <select asp-for="ServiceItemId" class="form-select">
+                        @foreach (var s in Model.Services)
+                        {
+                            <option value="@s.Id">@s.Name (@s.DurationMinutes dk — @s.Price.ToTl())</option>
+                        }
+                    </select>
+                    <span asp-validation-for="ServiceItemId" class="field-validation-error"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="AppointmentDate" class="form-label"></label>
+                    <input asp-for="AppointmentDate" type="date" asp-format="{0:yyyy-MM-dd}"
+                           min="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control" />
+                    <span asp-validation-for="AppointmentDate" class="field-validation-error"></span>
+                </div>
+
+                <div id="selectedSummary" class="alert alert-info py-2 small @(Model.VeterinarianId is not null && Model.StartTime is not null ? "" : "d-none")">
+                    Seçilen saat: <strong id="selectedSummaryText">@(Model.StartTime?.ToHm())</strong>
+                </div>
+
+                <span asp-validation-for="VeterinarianId" class="field-validation-error d-block mb-1"></span>
+                <span asp-validation-for="StartTime" class="field-validation-error d-block mb-2"></span>
+
+                <button type="submit" class="btn btn-vet w-100 mt-2">
+                    <i class="bi bi-check-circle me-1"></i> Değişiklikleri Kaydet
+                </button>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="card p-4 h-100">
+                <h2 class="h5 fw-bold mb-3">2. Uygun Hekim ve Saat Seçimi</h2>
+                <div id="slotsContainer">
+                    <p class="text-muted small mb-0">Uygun saatler yükleniyor...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        if (window.jQuery && $.validator) { $.validator.setDefaults({ ignore: [] }); }
+        initSlotPicker();
+    </script>
+}

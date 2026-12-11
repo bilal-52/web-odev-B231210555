@@ -1,0 +1,62 @@
+@model PetFormViewModel
+@{
+    ViewData["Title"] = "Yeni Evcil Hayvan";
+}
+
+<div class="card p-4" style="max-width: 640px;">
+    <h2 class="h4 fw-bold mb-3">Yeni Evcil Hayvan Ekle</h2>
+    <form asp-action="Create" method="post" enctype="multipart/form-data">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control" placeholder="Pamuk, Karabaş..." />
+                <span asp-validation-for="Name" class="field-validation-error"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Species" class="form-label"></label>
+                <select asp-for="Species" class="form-select">
+                    <option value="">Seçiniz...</option>
+                    @foreach (var sp in PetFormViewModel.SpeciesOptions)
+                    {
+                        <option value="@sp">@sp</option>
+                    }
+                </select>
+                <span asp-validation-for="Species" class="field-validation-error"></span>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Breed" class="form-label"></label>
+            <input asp-for="Breed" class="form-control" placeholder="Van Kedisi, Golden Retriever..." />
+            <span asp-validation-for="Breed" class="field-validation-error"></span>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label asp-for="BirthDate" class="form-label"></label>
+                <input asp-for="BirthDate" type="date" asp-format="{0:yyyy-MM-dd}" max="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control" />
+                <span asp-validation-for="BirthDate" class="field-validation-error"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="WeightKg" class="form-label"></label>
+                <input asp-for="WeightKg" type="number" step="0.01" min="0.01" max="200" class="form-control" placeholder="4.2" />
+                <span asp-validation-for="WeightKg" class="field-validation-error"></span>
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <label asp-for="Photo" class="form-label"></label>
+            <input asp-for="Photo" type="file" accept=".jpg,.jpeg,.png,.webp" class="form-control" />
+            <div class="form-text">JPG, PNG veya WEBP — en fazla 2 MB.</div>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-vet">Kaydet</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
