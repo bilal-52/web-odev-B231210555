@@ -2,8 +2,8 @@
 
 - **Öğrenci Numarası:** B231210555
 - **Ad Soyad:** Belal Almasri
-- **Ders Grubu:** Ders Grubu: [Grubunuzu Yazın]
-- **GitHub Deposu:** https://github.com/bilal-52/web-odev-B231210555.git
+- **Ders Grubu:** 1.B
+- **GitHub Deposu:** https://github.com/bilal-52/web-odev-B231210555
 
 ---
 
@@ -254,6 +254,32 @@ Tüm API uçları entity yerine **DTO** döndürür ve uygun HTTP durum kodları
 ]
 ```
 
+#### 4) `POST /api/appointments` — Örnek İstek ve Cevap (`201 Created`)
+**İstek Gövdesi (`Content-Type: application/json`, `Authorization: Basic dXllMUBzYWthcnlhLmVkdS50cjpzYXU=`):**
+```json
+{
+  "petId": 1,
+  "serviceItemId": 1,
+  "veterinarianId": 1,
+  "appointmentDate": "2026-12-14",
+  "startTime": "11:00"
+}
+```
+**Cevap (`201 Created`):**
+```json
+{
+  "id": 7,
+  "petName": "Pamuk",
+  "veterinarianName": "Dr. Ayşe Yılmaz",
+  "serviceName": "Genel Muayene",
+  "date": "2026-12-14",
+  "startTime": "11:00",
+  "endTime": "11:30",
+  "totalPrice": 500,
+  "status": "Bekliyor"
+}
+```
+
 ---
 
 ## 6. MCP (Model Context Protocol) Sunucusu
@@ -281,8 +307,8 @@ MCP sunucusu `Program.cs` içinde **`/mcp`** uç noktasında Streamable HTTP (`S
    npx @modelcontextprotocol/inspector
    ```
 
-3. Tarayıcıda açılan MCP Inspector arayüzünde aşağıdaki bağlantı ayarlarını girin:
-   - **Transport Type:** `Streamable HTTP`
+3. Tarayıcıda açılan MCP Inspector arayüzünde aşağıdaki bağlantı ayarlarını girin (`Servers → Server Settings` veya sol panel):
+   - **Transport Type:** `Streamable HTTP` (`streamable-http`)
    - **URL:** `http://localhost:5062/mcp`
    - **Authentication / Custom Headers:** İki yöntemden birini seçebilirsiniz:
      - **Yöntem A — Bearer Token (Önerilen):**
@@ -294,7 +320,7 @@ MCP sunucusu `Program.cs` içinde **`/mcp`** uç noktasında Streamable HTTP (`S
        - Header Name: `Authorization`
        - Header Value: `Basic dXllMUBzYWthcnlhLmVkdS50cjpzYXU=`
 
-4. **Connect** butonuna tıklayın ve **Tools** sekmesinden araçları test edin:
+4. **Connect** anahtarını açın ve **Tools** sekmesinden araçları test edin:
    - `asi_takvimi` → `hayvanAdi: "Pamuk"` (Pamuk'un geçmiş ve yaklaşan aşılarını döner)
    - `asi_takvimi` → `hayvanAdi: "Maviş"` (`uye1` kullanıcısına ait olmadığı için erişime izin vermez)
    - `uygun_saatler` → `hizmetId: 1`, `tarih: "2026-11-30"`
@@ -305,18 +331,32 @@ MCP sunucusu `Program.cs` içinde **`/mcp`** uç noktasında Streamable HTTP (`S
 
 ## 7. Ekran Görüntüleri
 
-> Aşağıdaki görsel yer tutucularını, projeyi çalıştırıp ekran görüntülerini `docs/screenshots/` klasörüne ekledikten sonra güncelleyebilirsiniz.
-
 ### Arayüz (UI) Ekran Görüntüleri
-- **Ana Sayfa ve Klinik Tanıtımı:** `![Ana Sayfa](docs/screenshots/ui-home.png)`
-- **Admin Paneli ve Ciro Raporu:** `![Admin Paneli](docs/screenshots/ui-admin-dashboard.png)`
-- **Üye Paneli — Evcil Hayvan Detayı & Aşı Takvimi:** `![Hayvan Detay ve Aşı Takvimi](docs/screenshots/ui-pet-vaccinations.png)`
-- **Dinamik Randevu Alma (AJAX Slot Seçimi):** `![Randevu Alma](docs/screenshots/ui-book-appointment.png)`
-- **Veteriner Paneli — Randevu Onay & Muayene Notu:** `![Veteriner Paneli](docs/screenshots/ui-vet-panel.png)`
 
-### REST API Ekran Görüntüleri
-- **Uygun Saatler & Hizmet Raporu JSON Çıktısı:** `![REST API](docs/screenshots/api-response.png)`
+#### Ana Sayfa ve Klinik Tanıtımı
+![Ana Sayfa](docs/screenshots/ui-home.png)
+
+#### Admin Paneli ve Hizmet Bazlı Ciro Raporu
+![Admin Paneli](docs/screenshots/ui-admin-dashboard.png)
+
+#### Üye Paneli — Evcil Hayvan Detayı & Aşı Takvimi
+![Hayvan Detay ve Aşı Takvimi](docs/screenshots/ui-pet-vaccinations.png)
+
+#### Dinamik Randevu Alma (AJAX Slot Seçimi)
+![Randevu Alma](docs/screenshots/ui-book-appointment.png)
+
+#### Veteriner Paneli — Randevu Onay & Muayene İşlemleri
+![Veteriner Paneli](docs/screenshots/ui-vet-panel.png)
+
+### REST API Ekran Görüntüsü
+
+#### Evcil Hayvan Aşı Takvimi DTO JSON Çıktısı (`/api/pets/1/vaccinations`)
+![REST API](docs/screenshots/api-response.png)
 
 ### MCP Inspector Ekran Görüntüleri
-- **MCP Inspector Bağlantı ve Araç Listesi (`tools/list`):** `![MCP Inspector Tools](docs/screenshots/mcp-inspector-tools.png)`
-- **MCP Araç Çağrısı (`asi_takvimi` & `randevu_olustur`):** `![MCP Inspector Call](docs/screenshots/mcp-inspector-call.png)`
+
+#### MCP Inspector Bağlantı ve Araç Listesi (`VetClinic MCP — Tools (3)`)
+![MCP Inspector Tools](docs/screenshots/mcp-inspector-tools.png)
+
+#### MCP Araç Çağrısı (`asi_takvimi` — `hayvanAdi: "Pamuk"`)
+![MCP Inspector Call](docs/screenshots/mcp-inspector-call.png)
